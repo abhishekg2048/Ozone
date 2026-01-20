@@ -1,0 +1,73 @@
+<% if @error %>
+  <div class="alert alert-danger"><%= @error %></div>
+<% else %>
+
+<div class="container mt-5">
+
+  <!-- City title -->
+  <h2 class="mb-4 text-center">
+    Air Quality in <strong><%= @city %></strong>
+  </h2>
+
+  <!-- AQI Card -->
+  <div class="row mb-4 justify-content-center">
+    <div class="col-md-6">
+      <div class="card text-white <%= @aqi_class %> shadow aqi-animate">
+        <div class="card-body text-center">
+          <h1 class="display-4">
+            <%= @aqi_emoji %> <%= @aqi %>
+          </h1>
+          <p class="fs-4 mb-0">
+            <%= @aqi_label %>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weather Cards -->
+  <div class="row g-4 text-center">
+
+    <div class="col-md-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5>🌡️ Temperature</h5>
+          <p class="fs-4 mb-0"><%= @temperature %>°C</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5>🤒 Feels Like</h5>
+          <p class="fs-4 mb-0"><%= @feels_like %>°C</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5>💧 Humidity</h5>
+          <p class="fs-4 mb-0"><%= @humidity %>%</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5>💨 Wind</h5>
+          <p class="fs-4 mb-0"><%= @wind_speed %> m/s</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <hr class="my-5">
+</div>
+</div>
+
+<% end %>

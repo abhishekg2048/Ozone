@@ -1,0 +1,66 @@
+/*
+ * This is a manifest file that'll be compiled into application.css.
+ *
+ * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
+ * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
+ * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
+ * depending on specificity.
+ *
+ * Consider organizing styles into separate files for maintainability.
+ */
+
+.aqi-good {
+  background-color: #2ecc71;
+}
+
+.aqi-moderate {
+  background-color: #f1c40f;
+}
+
+.aqi-unhealthy {
+  background-color: #e67e22;
+}
+
+.aqi-very-unhealthy {
+  background-color: #e74c3c;
+}
+
+.aqi-hazardous {
+  background-color: #8e44ad;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.aqi-animate {
+  animation: fadeUp 0.9s ease-out;
+}
+
+
+.search-form {
+  display: flex;
+  gap: 5px;
+}
+
+.search-input {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 250px;
+}
+
+.search-button {
+  padding: 8px 15px;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
