@@ -70,14 +70,23 @@ class HomeController < ApplicationController
     end
 
     @aqi_class =
-      case @aqi
-      when 0..50 then "aqi-good"
-      when 51..100 then "aqi-moderate"
-      when 101..150 then "aqi-unhealthy"
-      when 151..200 then "aqi-very-unhealthy"
-      else "aqi-hazardous"
+      if @aqi.is_a?(Integer)
+        case @aqi
+        when 0..50 then "aqi-good"
+        when 51..100 then "aqi-moderate"
+        when 101..150 then "aqi-unhealthy"
+        when 151..200 then "aqi-very-unhealthy"
+        else "aqi-hazardous"
+        end
+      else
+        "aqi-unknown"
       end
+
+
+    @weather_insight = build_weather_insight
+    store_recent_city(@city)
   end
+
 
   private
 
@@ -97,5 +106,107 @@ class HomeController < ApplicationController
 
     c_low, c_high, i_low, i_high = bp
     (((i_high - i_low) / (c_high - c_low).to_f) * (pm25 - c_low) + i_low).round
+  end
+
+  def build_weather_insight
+  conditions = []
+
+  # ---------- Temperature / Feels like ----------
+  if @feels_like
+    if @feels_like >= 35
+      conditions << "extremely hot"
+    elsif @feels_like >= 30
+      conditions << "hot"
+    elsif @feels_like <= 5
+      conditions << "very cold"
+    end
+  end
+
+  # ---------- Humidity ----------
+  if @humidity
+    if @humidity >= 80
+      conditions << "very humid"
+    elsif @humidity <= 30
+      conditions << "dry"
+    end
+  end
+
+  # ---------- Wind ----------
+  if @wind_speed
+    if @wind_speed >= 10
+      conditions << "windy"
+    elsif @wind_speed >= 6
+      conditions << "breezy"
+    end
+  end
+
+  # ---------- Air Quality ----------
+  air_quality =
+    case @aqi
+    when 0..50 then "good air quality"
+    when 51..100 then "moderate air quality"
+    when 101..150 then "unhealthy air quality"
+    when 151..200 then "very unhealthy air quality"
+    else "hazardous air quality"
+    end
+
+  summary =
+    if conditions.any?
+      "#{conditions.join(' and ').capitalize} with #{air_quality}."
+    else
+      "Mild conditions with #{air_quality}."
+    end
+
+  advice = build_weather_advice
+
+  "#{summary} #{advice}"
+  end
+
+  def build_weather_advice
+  # Priority: air quality > extreme temps > comfort
+
+  if @aqi.is_a?(Integer) && @aqi >= 300
+  "Avoid prolonged outdoor exposure."
+  elsif @aqi.is_a?(Integer) && @aqi >= 200
+  "Reduce strenuous outdoor activity if possible."
+  elsif @aqi.is_a?(Integer) && @aqi >= 150
+  "Consider taking it easy outdoors."
+  elsif @aqi.is_a?(Integer) && @aqi >= 100
+  "Sensitive individuals may want to take precautions."
+
+  # 🔥 Heat
+  elsif @feels_like && @feels_like >= 38
+  "Stay hydrated and avoid outdoor activity during peak hours."
+  elsif @feels_like && @feels_like >= 32
+  "Wear light clothing and take breaks if outdoors."
+
+  # 🥶 COLD — moved UP and widened
+  elsif @feels_like && @feels_like <= 10
+  "Chilly conditions - dress warmly, especially if windy."
+
+  # 💨 Wind
+  elsif @wind_speed && @wind_speed >= 12
+  "Be cautious outdoors and secure loose items."
+
+  # 💧 Humidity
+  elsif @humidity && @humidity >= 85
+  "Expect discomfort and stay well hydrated."
+
+  # 🌤 Ideal
+  elsif @aqi.is_a?(Integer) && @aqi <= 50 && @feels_like && (18..26).include?(@feels_like)
+  "Ideal weather for walking or running."
+  else
+  "Enjoy your day."
+  end
+  end
+
+  def store_recent_city(city)
+  session[:recent_cities] ||= []
+
+  city = city.strip.titleize
+
+  session[:recent_cities].delete(city)
+  session[:recent_cities].unshift(city)
+  session[:recent_cities] = session[:recent_cities].take(5)
   end
 end

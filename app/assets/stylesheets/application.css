@@ -29,6 +29,11 @@
   background-color: #8e44ad;
 }
 
+.aqi-unknown {
+  background-color: #545d6e;;
+}
+
+
 @keyframes fadeUp {
   from {
     opacity: 0;
@@ -63,4 +68,79 @@
   border: none;
   border-radius: 4px;
   cursor: pointer;
+}
+
+.weather-insight {
+  margin-top: 1.00rem;
+}
+
+.recent-cities-bar {
+  background: #f8f9fa;
+  border-bottom: 1px solid #ddd;
+  padding: 8px 0;
+}
+
+.recent-label {
+  font-size: 0.85rem;
+  color: #666;
+  margin-right: 10px;
+}
+
+.recent-city-chip {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 4px 10px;
+  background: #e9ecef;
+  border-radius: 14px;
+  font-size: 0.8rem;
+  text-decoration: none;
+  color: #333;
+}
+
+.recent-city-chip:hover {
+  background: #dee2e6;
+}
+
+
+/* ---------- Dark Mode ---------- */
+
+
+.dark-mode {
+  background-color: #121212;
+  color: #e0e0e0;
+}
+
+.dark-mode .card:not(.aqi-good):not(.aqi-moderate):not(.aqi-unhealthy):not(.aqi-very-unhealthy):not(.aqi-hazardous):not(.aqi-unknown) {
+  background-color: #1c1c1c;
+  color: #e0e0e0;
+}
+
+.dark-mode .navbar {
+  background-color: #1c1c1c !important;
+}
+
+.dark-mode .navbar a,
+.dark-mode .navbar-brand {
+  color: #e0e0e0 !important;
+}
+
+.dark-mode .recent-cities-bar {
+  background-color: #1c1c1c;
+  border-bottom: 1px solid #333;
+}
+
+.dark-mode .recent-city-chip {
+  background-color: #2a2a2a;
+  color: #e0e0e0;
+}
+
+.dark-mode .recent-city-chip:hover {
+  background-color: #3a3a3a;
+}
+
+.dark-mode .weather-insight {
+  color: #ccc;
+}
+#darkModeToggle {
+  margin-right: 12px; /* increase/decrease as you like */
 }

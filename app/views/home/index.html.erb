@@ -2,6 +2,18 @@
   <div class="alert alert-danger"><%= @error %></div>
 <% else %>
 
+<% if session[:recent_cities]&.any? %>
+  <div class="recent-cities-bar">
+    <div class="container">
+      <span class="recent-label">Recently searched:</span>
+
+      <% session[:recent_cities].each do |city| %>
+        <%= link_to city, root_path(city: city), class: "recent-city-chip" %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
+
 <div class="container mt-5">
 
   <!-- City title -->
@@ -66,7 +78,15 @@
 
   </div>
 
-  <hr class="my-5">
+  <% if @weather_insight.present? %>
+    <div class="weather-insight">
+      <p><%= @weather_insight %></p>
+    </div>
+  <% end %>
+
+  <hr class="my-4">
+
+
 </div>
 </div>
 
