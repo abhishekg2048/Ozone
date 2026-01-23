@@ -1,5 +1,5 @@
 /*
- * application.css - polished version
+ * application.css - refined version
  */
 
 /* ---------- AQI Cards ---------- */
@@ -21,10 +21,7 @@
 }
 
 /* ---------- Search Form ---------- */
-.search-form {
-  display: flex;
-  gap: 5px;
-}
+.search-form { display: flex; gap: 5px; }
 
 .search-input {
   padding: 8px 12px;
@@ -41,12 +38,28 @@
   cursor: pointer;
 }
 
+/* Navbar links */
+.navbar .nav-link {
+  color: #ffffff !important; /* make white like the "Ozone" text */
+  transition: color 0.3s ease;
+}
+
+/* hover effect */
+.navbar .nav-link:hover {
+  color: #ddd !important; /* slightly lighter on hover */
+}
+
+
 /* ---------- Recent Cities ---------- */
 .recent-cities-bar {
   background: #f8f9fa;
-  border-bottom: 1px solid #ddd;
-  padding: 6px 0;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+  padding: 6px 12px;
+  margin: 0 auto 1rem;
+  max-width: 1000px; 
 }
+
 
 .recent-label {
   font-size: 0.85rem;
@@ -66,14 +79,10 @@
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-.recent-city-chip:hover {
-  background: #dee2e6;
-}
+.recent-city-chip:hover { background: #dee2e6; }
 
 /* ---------- Weather Insight ---------- */
-.weather-insight {
-  margin-top: 1rem;
-}
+.weather-insight { margin-top: 1rem; }
 
 /* ---------- Forecast Cards ---------- */
 .forecast-card {
@@ -81,7 +90,7 @@
 }
 
 .forecast-card .card {
-  color: #000; /* light mode */
+  color: #000; /* light mode text */
   border-radius: 0.5rem;
   padding: 20px;
 }
@@ -92,10 +101,24 @@
   color: #555;
 }
 
+/* ---------- Main Content Wrapper ---------- */
+.main-content-wrapper {
+  max-width: 1000px; /* center column width */
+  margin: 2rem auto;
+  padding: 1rem;
+  border-radius: 8px;
+  background-color: rgba(255,255,255,0.85); /* light mode */
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
 /* ---------- Dark Mode ---------- */
 .dark-mode {
   background-color: #121212;
   color: #e0e0e0;
+}
+
+.dark-mode .main-content-wrapper {
+  background-color: rgba(28,28,28,0.85);
 }
 
 .dark-mode .card:not(.aqi-good):not(.aqi-moderate):not(.aqi-unhealthy):not(.aqi-very-unhealthy):not(.aqi-hazardous):not(.aqi-unknown) {
@@ -114,7 +137,7 @@
 
 .dark-mode .recent-cities-bar {
   background-color: #1c1c1c;
-  border-bottom: 1px solid #333;
+  border: 1px solid #333;
 }
 
 .dark-mode .recent-city-chip {
@@ -122,9 +145,7 @@
   color: #e0e0e0;
 }
 
-.dark-mode .recent-city-chip:hover {
-  background-color: #3a3a3a;
-}
+.dark-mode .recent-city-chip:hover { background-color: #3a3a3a; }
 
 .dark-mode .weather-insight { color: #ccc; }
 .dark-mode .text-muted { color: #b0b0b0 !important; }
@@ -136,6 +157,15 @@
 
 /* ---------- Dark Mode Tables ---------- */
 .dark-mode .table { color: #e0e0e0; }
+
+/* ---------- Rounded Tables ---------- */
+.table-responsive {
+  border-radius: 0.5rem; /* match forecast cards */
+  overflow: hidden;      /* REQUIRED for rounding to work */
+  box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+}
+
+
 
 /* Bootstrap override for table body & cells */
 .dark-mode .table > :not(caption) > * > * {
@@ -157,14 +187,10 @@
 
 /* Borders */
 .dark-mode .table th,
-.dark-mode .table td {
-  border-color: #333;
-}
+.dark-mode .table td { border-color: #333; }
 
-/* ---------- Toggle Button ---------- */
-#darkModeToggle {
-  margin-right: 12px;
-}
+/* ---------- Dark Mode Toggle Button ---------- */
+#darkModeToggle { margin-right: 12px; }
 
 /* ---------- Transitions ---------- */
 body,
@@ -173,6 +199,7 @@ body,
 .table,
 .table th,
 .table td,
+.main-content-wrapper,
 .recent-cities-bar,
 .recent-city-chip,
 .weather-insight,
@@ -181,6 +208,4 @@ body,
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
-.card {
-  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
-}
+.card { transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease; }

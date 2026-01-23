@@ -188,8 +188,8 @@ class HomeController < ApplicationController
     conditions = []
     # Temperature
     if @feels_like
-      conditions << "extremely hot" if @feels_like >= 35
-      conditions << "hot" if @feels_like >= 30 && @feels_like < 35
+      conditions << "very hot" if @feels_like >= 35
+      conditions << "warm" if @feels_like >= 30 && @feels_like < 35
       conditions << "very cold" if @feels_like <= 5
     end
 
