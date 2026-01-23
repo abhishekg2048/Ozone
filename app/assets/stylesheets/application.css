@@ -1,55 +1,26 @@
 /*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
+ * application.css - polished version
  */
 
-.aqi-good {
-  background-color: #2ecc71;
-}
-
-.aqi-moderate {
-  background-color: #f1c40f;
-}
-
-.aqi-unhealthy {
-  background-color: #e67e22;
-}
-
-.aqi-very-unhealthy {
-  background-color: #e74c3c;
-}
-
-.aqi-hazardous {
-  background-color: #8e44ad;
-}
-
-.aqi-unknown {
-  background-color: #545d6e;;
-}
-
+/* ---------- AQI Cards ---------- */
+.aqi-good { background-color: #2ecc71; }
+.aqi-moderate { background-color: #f1c40f; }
+.aqi-unhealthy { background-color: #e67e22; }
+.aqi-very-unhealthy { background-color: #e74c3c; }
+.aqi-hazardous { background-color: #8e44ad; }
+.aqi-unknown { background-color: #545d6e; }
 
 @keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .aqi-animate {
   animation: fadeUp 0.9s ease-out;
+  transition: background-color 0.3s ease;
 }
 
-
+/* ---------- Search Form ---------- */
 .search-form {
   display: flex;
   gap: 5px;
@@ -70,14 +41,11 @@
   cursor: pointer;
 }
 
-.weather-insight {
-  margin-top: 1.00rem;
-}
-
+/* ---------- Recent Cities ---------- */
 .recent-cities-bar {
   background: #f8f9fa;
   border-bottom: 1px solid #ddd;
-  padding: 8px 0;
+  padding: 6px 0;
 }
 
 .recent-label {
@@ -95,16 +63,36 @@
   font-size: 0.8rem;
   text-decoration: none;
   color: #333;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .recent-city-chip:hover {
   background: #dee2e6;
 }
 
+/* ---------- Weather Insight ---------- */
+.weather-insight {
+  margin-top: 1rem;
+}
+
+/* ---------- Forecast Cards ---------- */
+.forecast-card {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.forecast-card .card {
+  color: #000; /* light mode */
+  border-radius: 0.5rem;
+  padding: 20px;
+}
+
+.forecast-card p { margin: 0.25rem 0; }
+.forecast-card small {
+  font-size: 0.8rem;
+  color: #555;
+}
 
 /* ---------- Dark Mode ---------- */
-
-
 .dark-mode {
   background-color: #121212;
   color: #e0e0e0;
@@ -138,9 +126,61 @@
   background-color: #3a3a3a;
 }
 
-.dark-mode .weather-insight {
-  color: #ccc;
+.dark-mode .weather-insight { color: #ccc; }
+.dark-mode .text-muted { color: #b0b0b0 !important; }
+
+.dark-mode .forecast-card .card {
+  background-color: #1c1c1c;
+  color: #e0e0e0;
 }
+
+/* ---------- Dark Mode Tables ---------- */
+.dark-mode .table { color: #e0e0e0; }
+
+/* Bootstrap override for table body & cells */
+.dark-mode .table > :not(caption) > * > * {
+  background-color: #1c1c1c !important;
+  color: #e0e0e0 !important;
+}
+
+/* Table header */
+.dark-mode .table thead > tr > th {
+  background-color: #222 !important;
+  color: #e0e0e0 !important;
+  border-bottom: 1px solid #333;
+}
+
+/* Hover rows */
+.dark-mode .table tbody > tr:hover > * {
+  background-color: #2a2a2a !important;
+}
+
+/* Borders */
+.dark-mode .table th,
+.dark-mode .table td {
+  border-color: #333;
+}
+
+/* ---------- Toggle Button ---------- */
 #darkModeToggle {
-  margin-right: 12px; /* increase/decrease as you like */
+  margin-right: 12px;
+}
+
+/* ---------- Transitions ---------- */
+body,
+.navbar,
+.card,
+.table,
+.table th,
+.table td,
+.recent-cities-bar,
+.recent-city-chip,
+.weather-insight,
+.alert,
+.text-muted {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+.card {
+  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
 }

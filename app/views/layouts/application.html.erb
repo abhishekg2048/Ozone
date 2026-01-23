@@ -31,6 +31,7 @@
     <div class="container">
       <br>
       <%= yield %>
+    </div>
 
     <script>
        const toggleBtn = document.getElementById("darkModeToggle");
@@ -54,6 +55,30 @@
         }
       });
     </script>
+
+    <script>
+  document.getElementById("myZoneLink")?.addEventListener("click", function (e) {
+    e.preventDefault();
+
+    if (!navigator.geolocation) {
+      alert("Geolocation is not supported by your browser.");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      function (position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+
+        window.location.href = `/?lat=${lat}&lon=${lon}`;
+      },
+      function () {
+        alert("Location access denied. Please enable it to use MyZone.");
+      }
+    );
+  });
+</script>
+
 
   </body>
 </html>

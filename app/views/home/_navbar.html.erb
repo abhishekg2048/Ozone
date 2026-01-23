@@ -13,10 +13,17 @@
 
     <div class="collapse navbar-collapse" id="navbarNav">
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-          <%= link_to "Random 🌍", random_path, class: "btn btn-dark ms-2" %>
-        </li>
-      </ul>
+
+  <li class="nav-item">
+    <%= link_to "Random", random_path, class: "nav-link" %>
+  </li>
+
+  <li class="nav-item">
+    <a href="#" id="myZoneLink" class="nav-link">My Location</a>
+  </li>
+
+</ul>
+
 
       <button
          id="darkModeToggle"
