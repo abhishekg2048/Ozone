@@ -101,6 +101,22 @@
   color: #555;
 }
 
+/* ---------- Forecast Table Styles (Light Mode Base) ---------- */
+/* This section fixes the transparent bottom in light mode */
+.table-responsive {
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+  background-color: #ffffff; 
+}
+
+/* Ensure table rows and cells are opaque white in Light Mode */
+.table,
+.table tbody,
+.table > :not(caption) > * > * {
+  background-color: #ffffff;
+}
+
 /* ---------- Main Content Wrapper ---------- */
 .main-content-wrapper {
   max-width: 1000px; /* center column width */
@@ -155,22 +171,11 @@
   color: #e0e0e0;
 }
 
-/* ---------- Dark Mode Tables ---------- */
-.dark-mode .table { color: #e0e0e0; }
-
-/* ---------- Rounded Tables ---------- */
-.table-responsive {
-  border-radius: 0.5rem; /* match forecast cards */
-  overflow: hidden;      /* REQUIRED for rounding to work */
-  box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
-}
-
-
-
-/* Bootstrap override for table body & cells */
-.dark-mode .table > :not(caption) > * > * {
-  background-color: #1c1c1c !important;
-  color: #e0e0e0 !important;
+/* ---------- Dark Mode Forecast Table Fix ---------- */
+.dark-mode .table,
+.dark-mode .table-responsive,
+.dark-mode .table tbody {
+  background-color: #1c1c1c !important; /* match row color */
 }
 
 /* Table header */
@@ -180,7 +185,13 @@
   border-bottom: 1px solid #333;
 }
 
-/* Hover rows */
+/* Table body cells */
+.dark-mode .table > :not(caption) > * > * {
+  background-color: #1c1c1c !important;
+  color: #e0e0e0 !important;
+}
+
+/* Hover effect */
 .dark-mode .table tbody > tr:hover > * {
   background-color: #2a2a2a !important;
 }
@@ -197,6 +208,7 @@ body,
 .navbar,
 .card,
 .table,
+.table-responsive, /* Ensures the table wrapper background animates */
 .table th,
 .table td,
 .main-content-wrapper,

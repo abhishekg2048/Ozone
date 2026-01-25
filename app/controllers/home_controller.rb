@@ -23,34 +23,33 @@ class HomeController < ApplicationController
 
     # ---------- City Handling ----------
     if params[:lat].present? && params[:lon].present?
-      lat, lon = params[:lat], params[:lon]
+      lat, lon = params[:lat].to_f, params[:lon].to_f
       @city = fetch_city_name(lat, lon, api_key) || "Your Location"
     else
       @city = params[:city].presence || "Las Vegas"
       return @error = "City missing" if @city.blank?
       lat, lon = fetch_city_coordinates(@city, api_key)
-      return if lat.nil? || lon.nil?  # @error set inside fetch_city_coordinates
+      return if lat.nil? || lon.nil?
     end
 
     # ---------- Weather ----------
     weather_data = fetch_weather(lat, lon, api_key)
-    if weather_data.present?
-      @last_updated_at = Time.at(weather_data["dt"]).localtime if weather_data["dt"]
-      @temperature = weather_data.dig("main", "temp")
-      @feels_like = weather_data.dig("main", "feels_like")
-      @humidity = weather_data.dig("main", "humidity")
-      @wind_speed = weather_data.dig("wind", "speed")
-      @condition = weather_data.dig("weather", 0, "description")&.capitalize
+    return @error = "Unable to fetch weather data" unless weather_data.present?
 
-      @precipitation = weather_data.dig("rain", "1h") || weather_data.dig("snow", "1h")
-      @precipitation_type = weather_data.key?("rain") ? "Rain" : weather_data.key?("snow") ? "Snow" : nil
-    else
-      @error = "Unable to fetch weather data"
-      return
-    end
+    @last_updated_at = Time.at(weather_data["dt"]).localtime if weather_data["dt"]
+    @temperature = weather_data.dig("main", "temp")
+    @feels_like = weather_data.dig("main", "feels_like")
+    @humidity = weather_data.dig("main", "humidity")
+    @wind_speed = weather_data.dig("wind", "speed")
+    @condition = weather_data.dig("weather", 0, "description")&.capitalize
 
-    # ---------- Air Quality ----------
-    @aqi = fetch_aqi(lat, lon, api_key)
+    @precipitation = weather_data.dig("rain", "1h") || weather_data.dig("snow", "1h")
+    @precipitation_type =
+      weather_data.key?("rain") ? "Rain" :
+      weather_data.key?("snow") ? "Snow" : nil
+
+    # ---------- Air Quality (IQAir – already AQI) ----------
+    @aqi = fetch_aqi(lat, lon)
     @aqi_class = aqi_class(@aqi)
 
     # ---------- Forecast ----------
@@ -72,24 +71,16 @@ class HomeController < ApplicationController
     url = URI("https://api.openweathermap.org/geo/1.0/reverse?lat=#{lat}&lon=#{lon}&limit=1&appid=#{api_key}")
     data = JSON.parse(Net::HTTP.get(url)) rescue []
     data.any? ? data[0]["name"] : nil
-  rescue
-    nil
   end
 
   def fetch_city_coordinates(city, api_key)
     url = URI("https://api.openweathermap.org/geo/1.0/direct?q=#{URI.encode_www_form_component(city)}&limit=1&appid=#{api_key}")
     data = JSON.parse(Net::HTTP.get(url)) rescue []
-    if data.empty?
-      @error = "City not found"
-      return [ nil, nil ]
-    end
+    return @error = "City not found" if data.empty?
     [ data[0]["lat"], data[0]["lon"] ]
-  rescue => e
-    @error = "Unable to fetch city data: #{e.message}"
-    [ nil, nil ]
   end
 
-  # ---------- Weather & AQI ----------
+  # ---------- Weather ----------
   def fetch_weather(lat, lon, api_key)
     url = URI("https://api.openweathermap.org/data/2.5/weather?lat=#{lat}&lon=#{lon}&units=metric&appid=#{api_key}")
     JSON.parse(Net::HTTP.get(url))
@@ -97,11 +88,18 @@ class HomeController < ApplicationController
     nil
   end
 
-  def fetch_aqi(lat, lon, api_key)
-    url = URI("https://api.openweathermap.org/data/2.5/air_pollution?lat=#{lat}&lon=#{lon}&appid=#{api_key}")
+  # ---------- Air Quality (IQAir) ----------
+  def fetch_aqi(lat, lon)
+    api_key = ENV["IQAIR_API_KEY"]
+    return "N/A" unless api_key.present?
+
+    lat = lat.to_f
+    lon = lon.to_f
+
+    url = URI("https://api.airvisual.com/v2/nearest_city?lat=#{lat}&lon=#{lon}&key=#{api_key}")
     data = JSON.parse(Net::HTTP.get(url))
-    pm25 = data.dig("list", 0, "components", "pm2_5")
-    pm25 ? pm25_to_aqi(pm25) : "N/A"
+
+    data.dig("data", "current", "pollution", "aqius")
   rescue
     "N/A"
   end
@@ -118,46 +116,28 @@ class HomeController < ApplicationController
     end
   end
 
-  def pm25_to_aqi(pm25)
-    breakpoints = [
-      [ 0.0, 12.0, 0, 50 ],
-      [ 12.1, 35.4, 51, 100 ],
-      [ 35.5, 55.4, 101, 150 ],
-      [ 55.5, 150.4, 151, 200 ],
-      [ 150.5, 250.4, 201, 300 ],
-      [ 250.5, 350.4, 301, 400 ],
-      [ 350.5, 500.4, 401, 500 ]
-    ]
-    bp = breakpoints.find { |b| pm25.between?(b[0], b[1]) }
-    return "N/A" unless bp
-    c_low, c_high, i_low, i_high = bp
-    (((i_high - i_low) / (c_high - c_low).to_f) * (pm25 - c_low) + i_low).round
-  end
-
   # ---------- Forecast ----------
   def fetch_forecast(lat, lon, api_key)
     url = URI("https://api.openweathermap.org/data/2.5/forecast?lat=#{lat}&lon=#{lon}&units=metric&appid=#{api_key}")
     data = JSON.parse(Net::HTTP.get(url)) rescue nil
     return [] unless data
 
-    # Group forecasts by day
-    daily_groups = data["list"].group_by { |f| Date.parse(f["dt_txt"]) }
-
-    # Simplified 5-day forecast
-    daily_groups.map do |date, entries|
-      temps = entries.map { |e| e["main"]["temp"] }
-      feels = entries.map { |e| e["main"]["feels_like"] }
-      {
-        date: date,
-        temp_min: temps.min.round,
-        temp_max: temps.max.round,
-        feels_min: feels.min.round,
-        feels_max: feels.max.round,
-        humidity_avg: (entries.map { |e| e["main"]["humidity"] }.sum / entries.size.to_f).round,
-        condition: entries.group_by { |e| e["weather"][0]["description"] }
-                          .max_by { |_k, v| v.size }&.first&.capitalize
-      }
-    end.first(5)
+    data["list"]
+      .group_by { |f| Date.parse(f["dt_txt"]) }
+      .map do |date, entries|
+        temps = entries.map { |e| e["main"]["temp"] }
+        feels = entries.map { |e| e["main"]["feels_like"] }
+        {
+          date: date,
+          temp_min: temps.min.round,
+          temp_max: temps.max.round,
+          feels_min: feels.min.round,
+          feels_max: feels.max.round,
+          humidity_avg: (entries.map { |e| e["main"]["humidity"] }.sum / entries.size.to_f).round,
+          condition: entries.group_by { |e| e["weather"][0]["description"] }
+                            .max_by { |_k, v| v.size }&.first&.capitalize
+        }
+      end.first(5)
   end
 
   def fetch_today_hourly(lat, lon, api_key)
@@ -186,62 +166,40 @@ class HomeController < ApplicationController
   # ---------- Weather Insight ----------
   def build_weather_insight
     conditions = []
-    # Temperature
-    if @feels_like
-      conditions << "very hot" if @feels_like >= 35
-      conditions << "warm" if @feels_like >= 30 && @feels_like < 35
-      conditions << "very cold" if @feels_like <= 5
-    end
+    conditions << "very hot" if @feels_like&.>= 35
+    conditions << "warm" if @feels_like&.between?(30, 34)
+    conditions << "very cold" if @feels_like&.<= 5
+    conditions << "very humid" if @humidity&.>= 80
+    conditions << "dry" if @humidity&.<= 30
+    conditions << "windy" if @wind_speed&.>= 10
+    conditions << "breezy" if @wind_speed&.between?(6, 9)
 
-    # Humidity
-    if @humidity
-      conditions << "very humid" if @humidity >= 80
-      conditions << "dry" if @humidity <= 30
-    end
+    air_quality =
+      case @aqi
+      when 0..50 then "good air quality"
+      when 51..100 then "moderate air quality"
+      when 101..150 then "unhealthy air quality"
+      when 151..200 then "very unhealthy air quality"
+      else "hazardous air quality"
+      end
 
-    # Wind
-    if @wind_speed
-      conditions << "windy" if @wind_speed >= 10
-      conditions << "breezy" if @wind_speed >= 6 && @wind_speed < 10
-    end
+    summary = conditions.any? ?
+      "#{conditions.join(' and ').capitalize} with #{air_quality}." :
+      "Mild conditions with #{air_quality}."
 
-    # Air Quality
-    air_quality = case @aqi
-    when 0..50 then "good air quality"
-    when 51..100 then "moderate air quality"
-    when 101..150 then "unhealthy air quality"
-    when 151..200 then "very unhealthy air quality"
-    else "hazardous air quality"
-    end
-
-    summary = conditions.any? ? "#{conditions.join(' and ').capitalize} with #{air_quality}." : "Mild conditions with #{air_quality}."
     "#{summary} #{build_weather_advice}"
   end
 
   def build_weather_advice
-    # Priority: air quality > extreme temps > comfort
-    if @aqi.is_a?(Integer)
-      return "Avoid prolonged outdoor exposure." if @aqi >= 300
-      return "Reduce strenuous outdoor activity if possible." if @aqi >= 200
-      return "Consider taking it easy outdoors." if @aqi >= 150
-      return "Sensitive individuals may want to take precautions." if @aqi >= 100
-    end
-
-    if @feels_like
-      return "Stay hydrated and avoid outdoor activity during peak hours." if @feels_like >= 38
-      return "Wear light clothing and take breaks if outdoors." if @feels_like >= 32
-      return "Dress warmly." if @feels_like <= 12
-    end
-
-    if @wind_speed && @wind_speed >= 12
-      "Be cautious outdoors and secure loose items."
-    elsif @humidity && @humidity >= 85
-      "Expect discomfort and stay well hydrated."
-    elsif @aqi.is_a?(Integer) && @aqi <= 50 && @feels_like && (18..26).include?(@feels_like)
-      "Ideal weather for walking or running."
-    else
-      "Enjoy your day."
-    end
+    return "Avoid prolonged outdoor exposure." if @aqi.is_a?(Integer) && @aqi >= 300
+    return "Reduce strenuous outdoor activity if possible." if @aqi.is_a?(Integer) && @aqi >= 200
+    return "Consider taking it easy outdoors." if @aqi.is_a?(Integer) && @aqi >= 150
+    return "Sensitive individuals may want to take precautions." if @aqi.is_a?(Integer) && @aqi >= 100
+    return "Stay hydrated and avoid outdoor activity during peak hours." if @feels_like&.>= 38
+    return "Wear light clothing and take breaks if outdoors." if @feels_like&.>= 32
+    return "Dress warmly." if @feels_like&.<= 12
+    return "Be cautious outdoors and secure loose items." if @wind_speed&.>= 12
+    "Enjoy your day."
   end
 
   # ---------- Recent Cities ----------
